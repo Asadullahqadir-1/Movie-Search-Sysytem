@@ -1,0 +1,51 @@
+/* Velvet red like a cinema curtain, with a marigold light. Everything else stays quiet. */
+:root {
+  --velvet: #6d1029;
+  --velvet-dark: #470919;
+  --light: #ffb627;
+  --page: #f4f1f4;
+  --card: #fff;
+  --ink: #261a20;
+  --soft: #6a5a62;
+  --line: #d8ced4;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font:
+    17px/1.5 'Avenir Next',
+    'Segoe UI',
+    system-ui,
+    sans-serif;
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--light);
+  outline-offset: 2px;
+}
+
+.top {
+  background: var(--velvet);
+  color: #fff;
+  padding: 28px max(20px, calc(50vw - 600px)) 24px;
+}
+
+h1 {
+  margin: 0 0 14px;
+  font-size: clamp(28px, 5vw, 42px);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
