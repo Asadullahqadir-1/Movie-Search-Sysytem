@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import Details from './Details.jsx';
 import KeyForm from './KeyForm.jsx';
 import MovieGrid from './MovieGrid.jsx';
 import { useSaved } from './useSaved.js';
@@ -16,6 +17,7 @@ export default function App() {
   const key = savedKey || import.meta.env.VITE_OMDB_KEY || '';
   const [title, setTitle] = useState('');
   const { movies, total, problem, isLoading, isDone } = useSearch(key, title);
+  const [opened, setOpened] = useState(null);
   const needsKey = !key || problem === 'badKey';
 
   return (
@@ -43,7 +45,14 @@ export default function App() {
             `Nothing found for "${title.trim()}".`}
           {!isLoading && total > 0 && `${total.toLocaleString('en')} found`}
         </p>
-        <MovieGrid movies={movies} />
+        <MovieGrid movies={movies} onOpen={setOpened} />
+        {opened && (
+          <Details
+            omdbKey={key}
+            movie={opened}
+            onClose={() => setOpened(null)}
+          />
+        )}
       </main>
     </>
   );

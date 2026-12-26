@@ -76,3 +76,24 @@ it('says that nothing was found, or what went wrong', async () => {
     await screen.findByText('OMDb does not accept this key'),
   ).toBeInTheDocument();
 });
+
+it('shows the details of a film', async () => {
+  const details = {
+    Runtime: '170 min',
+    imdbRating: '6.9',
+    Plot: 'A family trip.',
+  };
+  omdb(({ i }) =>
+    i
+      ? film(i, 'Bat', details)
+      : { Search: [film('tt1', 'Bat')], totalResults: '1' },
+  );
+  open();
+  type('bat');
+  fireEvent.click(await screen.findByRole('button', { name: /Bat/ }));
+
+  expect(await screen.findByText('A family trip.')).toBeInTheDocument();
+  expect(screen.getByText('170 min')).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+  expect(screen.queryByText('A family trip.')).toBeNull();
+});
