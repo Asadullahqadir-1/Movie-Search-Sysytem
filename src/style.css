@@ -257,3 +257,8 @@ dd {
     max-width: 180px;
   }
 }
+
+.more {
+  display: block;
+  margin: 34px auto 0;
+}

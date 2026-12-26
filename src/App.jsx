@@ -16,7 +16,8 @@ export default function App() {
   const [savedKey, setSavedKey] = useSaved('omdb-key', '');
   const key = savedKey || import.meta.env.VITE_OMDB_KEY || '';
   const [title, setTitle] = useState('');
-  const { movies, total, problem, isLoading, isDone } = useSearch(key, title);
+  const { movies, total, problem, isLoading, isDone, hasMore, loadMore } =
+    useSearch(key, title);
   const [opened, setOpened] = useState(null);
   const needsKey = !key || problem === 'badKey';
 
@@ -46,6 +47,15 @@ export default function App() {
           {!isLoading && total > 0 && `${total.toLocaleString('en')} found`}
         </p>
         <MovieGrid movies={movies} onOpen={setOpened} />
+        {hasMore && (
+          <button
+            className="main-button more"
+            disabled={isLoading}
+            onClick={loadMore}
+          >
+            {isLoading ? 'Loading' : 'Show more'}
+          </button>
+        )}
         {opened && (
           <Details
             omdbKey={key}

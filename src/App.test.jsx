@@ -97,3 +97,20 @@ it('shows the details of a film', async () => {
   fireEvent.click(screen.getByRole('button', { name: 'Close' }));
   expect(screen.queryByText('A family trip.')).toBeNull();
 });
+
+it('adds the next page below, and stops at the end', async () => {
+  omdb(({ page }) => ({
+    Search:
+      page === '1' ? [film('1', 'One')] : [film('1', 'One'), film('2', 'Two')],
+    totalResults: '12',
+  }));
+  open();
+  type('bat');
+  fireEvent.click(await screen.findByRole('button', { name: 'Show more' }));
+
+  expect(
+    await screen.findByRole('heading', { name: 'Two' }),
+  ).toBeInTheDocument();
+  expect(screen.getAllByRole('heading', { name: 'One' })).toHaveLength(1);
+  expect(screen.queryByRole('button', { name: 'Show more' })).toBeNull();
+});

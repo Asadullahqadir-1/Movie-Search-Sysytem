@@ -1,5 +1,5 @@
 const API = 'https://www.omdbapi.com/';
-export const PAGE_SIZE = 10; // fixed by OMDb
+export const PAGE_SIZE = 10; // decided by OMDb
 
 /** A problem that the page can explain. `code` is noKey, badKey, limit, tooMany or offline. */
 export class SearchProblem extends Error {
