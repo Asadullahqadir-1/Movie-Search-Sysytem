@@ -116,12 +116,19 @@ button {
   font-weight: 600;
 }
 
-.top input {
-  width: 100%;
+.top :is(input, select) {
   min-height: 56px;
   border: 0;
   color: var(--ink);
+}
+
+.top [type='search'] {
+  flex: 1 1 320px;
   font-size: 19px;
+}
+
+.top .year-box {
+  flex: 0 1 100px;
 }
 
 .status {

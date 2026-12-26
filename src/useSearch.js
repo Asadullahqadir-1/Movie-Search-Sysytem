@@ -11,10 +11,11 @@ const NOTHING = {
 };
 
 /** The films for a title. An older search never overwrites the result of a newer one. */
-export function useSearch(key, title) {
+export function useSearch(key, { title, type = '', year = '' }) {
   const [state, setState] = useState(NOTHING);
   const current = useRef(null); // stops every request of the search on the screen
-  const isReady = key && title.trim().length > 1;
+  const isYear = !year || /^(18|19|20)\d\d$/.test(year); // not while a year is half typed
+  const isReady = key && title.trim().length > 1 && isYear;
 
   useEffect(() => {
     if (!isReady) {
@@ -26,7 +27,11 @@ export function useSearch(key, title) {
     setState((old) => ({ ...old, isLoading: true }));
     const timer = setTimeout(async () => {
       try {
-        const found = await searchMovies(key, { title }, controller.signal);
+        const found = await searchMovies(
+          key,
+          { title, type, year },
+          controller.signal,
+        );
         setState({ ...NOTHING, ...found, isDone: true });
       } catch (error) {
         if (controller.signal.aborted) return;
@@ -37,14 +42,18 @@ export function useSearch(key, title) {
       clearTimeout(timer);
       controller.abort();
     };
-  }, [key, title, isReady]);
+  }, [key, title, type, year, isReady]);
 
   async function loadMore() {
     const { signal } = current.current;
     const page = state.page + 1;
     setState((old) => ({ ...old, isLoading: true, problem: '' }));
     try {
-      const { movies } = await searchMovies(key, { title, page }, signal);
+      const { movies } = await searchMovies(
+        key,
+        { title, type, year, page },
+        signal,
+      );
       if (signal.aborted) return;
       setState((old) => {
         const known = new Set(old.movies.map(({ id }) => id));

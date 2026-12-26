@@ -114,3 +114,24 @@ it('adds the next page below, and stops at the end', async () => {
   expect(screen.getAllByRole('heading', { name: 'One' })).toHaveLength(1);
   expect(screen.queryByRole('button', { name: 'Show more' })).toBeNull();
 });
+
+it('searches by kind and year, but not with half a year', async () => {
+  const fetch = omdb(({ s, type, y }) => ({
+    Search: [film('1', `${s} ${type} ${y}`)],
+    totalResults: '1',
+  }));
+  open();
+  type('bat');
+  fireEvent.change(screen.getByLabelText('Kind'), {
+    target: { value: 'series' },
+  });
+  const year = screen.getByLabelText('Year');
+  fireEvent.change(year, { target: { value: '19' } });
+  await new Promise((done) => setTimeout(done, 500));
+  expect(fetch).not.toHaveBeenCalled();
+
+  fireEvent.change(year, { target: { value: '19x66' } });
+  expect(
+    await screen.findByRole('heading', { name: 'bat series 1966' }),
+  ).toBeInTheDocument();
+});

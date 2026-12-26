@@ -2,6 +2,7 @@ import { useState } from 'react';
 import Details from './Details.jsx';
 import KeyForm from './KeyForm.jsx';
 import MovieGrid from './MovieGrid.jsx';
+import SearchBar from './SearchBar.jsx';
 import { useSaved } from './useSaved.js';
 import { useSearch } from './useSearch.js';
 
@@ -15,9 +16,10 @@ const PROBLEMS = {
 export default function App() {
   const [savedKey, setSavedKey] = useSaved('omdb-key', '');
   const key = savedKey || import.meta.env.VITE_OMDB_KEY || '';
-  const [title, setTitle] = useState('');
+  const [query, setQuery] = useState({ title: '', type: '', year: '' });
+  const change = (values) => setQuery((old) => ({ ...old, ...values }));
   const { movies, total, problem, isLoading, isDone, hasMore, loadMore } =
-    useSearch(key, title);
+    useSearch(key, query);
   const [opened, setOpened] = useState(null);
   const needsKey = !key || problem === 'badKey';
 
@@ -25,13 +27,7 @@ export default function App() {
     <>
       <header className="top">
         <h1>Movie Search</h1>
-        <input
-          type="search"
-          aria-label="Title of a film or series"
-          placeholder="Title of a film or series"
-          value={title}
-          onChange={(event) => setTitle(event.target.value)}
-        />
+        <SearchBar query={query} onChange={change} />
       </header>
       <main>
         {needsKey && (
@@ -43,7 +39,7 @@ export default function App() {
           {!isLoading &&
             isDone &&
             !total &&
-            `Nothing found for "${title.trim()}".`}
+            `Nothing found for "${query.title.trim()}".`}
           {!isLoading && total > 0 && `${total.toLocaleString('en')} found`}
         </p>
         <MovieGrid movies={movies} onOpen={setOpened} />
