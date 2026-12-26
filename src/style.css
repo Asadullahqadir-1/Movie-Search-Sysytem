@@ -49,3 +49,69 @@ h1 {
   line-height: 1.1;
   letter-spacing: -0.02em;
 }
+
+main {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 24px 20px 60px;
+}
+
+h2 {
+  margin: 0 0 8px;
+  font-size: 24px;
+  line-height: 1.25;
+}
+
+a {
+  color: var(--velvet);
+}
+
+input,
+select {
+  min-height: 46px;
+  padding: 8px 14px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--card);
+}
+
+button {
+  min-height: 46px;
+  padding: 8px 18px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--card);
+  cursor: pointer;
+}
+
+.main-button {
+  border-color: var(--velvet);
+  background: var(--velvet);
+  color: #fff;
+  font-weight: 600;
+}
+
+.main-button:hover {
+  background: var(--velvet-dark);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.row input {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+
+.key-form {
+  max-width: 620px;
+}
+
+.key-form label {
+  display: block;
+  margin: 20px 0 6px;
+  font-weight: 600;
+}
