@@ -156,3 +156,19 @@ it('keeps a watchlist, also after the page was closed', async () => {
   fireEvent.click(screen.getByRole('button', { name: 'Two on my watchlist' }));
   expect(screen.getByText(/Nothing here yet/)).toBeInTheDocument();
 });
+
+it('puts the search into the address, so that it can be shared', async () => {
+  omdb(({ s, type, y }) => ({
+    Search: [film('1', `${s} ${type} ${y}`)],
+    totalResults: '1',
+  }));
+  history.replaceState(null, '', '/?title=dil+se&type=movie&year=1998');
+  open();
+  expect(
+    await screen.findByRole('heading', { name: 'dil se movie 1998' }),
+  ).toBeInTheDocument();
+
+  type('ندیم & co');
+  expect(new URLSearchParams(location.search).get('title')).toBe('ندیم & co');
+  expect(location.search).not.toContain('abc'); // never the key
+});

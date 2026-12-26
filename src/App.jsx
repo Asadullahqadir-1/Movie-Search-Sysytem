@@ -3,6 +3,7 @@ import Details from './Details.jsx';
 import KeyForm from './KeyForm.jsx';
 import MovieGrid from './MovieGrid.jsx';
 import SearchBar from './SearchBar.jsx';
+import { useQuery } from './useQuery.js';
 import { useSaved } from './useSaved.js';
 import { useSearch } from './useSearch.js';
 
@@ -16,8 +17,7 @@ const PROBLEMS = {
 export default function App() {
   const [savedKey, setSavedKey] = useSaved('omdb-key', '');
   const key = savedKey || import.meta.env.VITE_OMDB_KEY || '';
-  const [query, setQuery] = useState({ title: '', type: '', year: '' });
-  const change = (values) => setQuery((old) => ({ ...old, ...values }));
+  const [query, change] = useQuery();
   const { movies, total, problem, isLoading, isDone, hasMore, loadMore } =
     useSearch(key, query);
   const [watchlist, setWatchlist] = useSaved('watchlist', []);
