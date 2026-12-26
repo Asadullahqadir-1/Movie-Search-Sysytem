@@ -269,3 +269,40 @@ dd {
   display: block;
   margin: 34px auto 0;
 }
+
+.title-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: start;
+  gap: 0 20px;
+}
+
+.list-button {
+  margin-bottom: 14px;
+  border-color: rgb(255 255 255 / 0.5);
+  background: none;
+}
+
+.list-button[aria-pressed='true'],
+.keep[aria-pressed='true'] {
+  border-color: var(--light);
+  background: var(--light);
+  color: var(--ink);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+}
+
+.keep {
+  min-height: 40px;
+  margin-top: auto;
+  padding: 4px 12px;
+  font-size: 15px;
+}
+
+.card p {
+  margin-bottom: 8px;
+}

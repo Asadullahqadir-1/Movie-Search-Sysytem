@@ -90,7 +90,7 @@ it('shows the details of a film', async () => {
   );
   open();
   type('bat');
-  fireEvent.click(await screen.findByRole('button', { name: /Bat/ }));
+  fireEvent.click(await screen.findByRole('button', { name: 'Bat' }));
 
   expect(await screen.findByText('A family trip.')).toBeInTheDocument();
   expect(screen.getByText('170 min')).toBeInTheDocument();
@@ -134,4 +134,25 @@ it('searches by kind and year, but not with half a year', async () => {
   expect(
     await screen.findByRole('heading', { name: 'bat series 1966' }),
   ).toBeInTheDocument();
+});
+
+it('keeps a watchlist, also after the page was closed', async () => {
+  omdb(() => ({
+    Search: [film('1', 'One'), film('2', 'Two')],
+    totalResults: '2',
+  }));
+  const { unmount } = open();
+  type('bat');
+  fireEvent.click(
+    await screen.findByRole('button', { name: 'Two on my watchlist' }),
+  );
+  unmount();
+
+  render(<App />);
+  fireEvent.click(screen.getByRole('button', { name: 'My watchlist (1)' }));
+  expect(screen.getByRole('heading', { name: 'Two' })).toBeInTheDocument();
+  expect(screen.queryByRole('heading', { name: 'One' })).toBeNull();
+
+  fireEvent.click(screen.getByRole('button', { name: 'Two on my watchlist' }));
+  expect(screen.getByText(/Nothing here yet/)).toBeInTheDocument();
 });

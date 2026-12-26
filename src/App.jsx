@@ -20,37 +20,70 @@ export default function App() {
   const change = (values) => setQuery((old) => ({ ...old, ...values }));
   const { movies, total, problem, isLoading, isDone, hasMore, loadMore } =
     useSearch(key, query);
+  const [watchlist, setWatchlist] = useSaved('watchlist', []);
+  const [showsList, setShowsList] = useState(false);
+  const toggle = (movie) =>
+    setWatchlist((old) =>
+      old.some(({ id }) => id === movie.id)
+        ? old.filter(({ id }) => id !== movie.id)
+        : [movie, ...old],
+    );
   const [opened, setOpened] = useState(null);
   const needsKey = !key || problem === 'badKey';
+
+  const grid = { watchlist, onToggle: toggle, onOpen: setOpened };
 
   return (
     <>
       <header className="top">
-        <h1>Movie Search</h1>
-        <SearchBar query={query} onChange={change} />
+        <div className="title-row">
+          <h1>Movie Search</h1>
+          <button
+            className="list-button"
+            aria-pressed={showsList}
+            onClick={() => setShowsList(!showsList)}
+          >
+            My watchlist ({watchlist.length})
+          </button>
+        </div>
+        {!showsList && <SearchBar query={query} onChange={change} />}
       </header>
       <main>
-        {needsKey && (
-          <KeyForm problem={problem === 'badKey'} onSave={setSavedKey} />
-        )}
-        <p className="status" role="status">
-          {isLoading && 'Searching'}
-          {!isLoading && PROBLEMS[problem]}
-          {!isLoading &&
-            isDone &&
-            !total &&
-            `Nothing found for "${query.title.trim()}".`}
-          {!isLoading && total > 0 && `${total.toLocaleString('en')} found`}
-        </p>
-        <MovieGrid movies={movies} onOpen={setOpened} />
-        {hasMore && (
-          <button
-            className="main-button more"
-            disabled={isLoading}
-            onClick={loadMore}
-          >
-            {isLoading ? 'Loading' : 'Show more'}
-          </button>
+        {showsList ? (
+          <>
+            <h2>My watchlist</h2>
+            {!watchlist.length && (
+              <p>
+                Nothing here yet. Press "Add to list" under a film to keep it.
+              </p>
+            )}
+            <MovieGrid {...grid} movies={watchlist} />
+          </>
+        ) : (
+          <>
+            {needsKey && (
+              <KeyForm problem={problem === 'badKey'} onSave={setSavedKey} />
+            )}
+            <p className="status" role="status">
+              {isLoading && 'Searching'}
+              {!isLoading && PROBLEMS[problem]}
+              {!isLoading &&
+                isDone &&
+                !total &&
+                `Nothing found for "${query.title.trim()}".`}
+              {!isLoading && total > 0 && `${total.toLocaleString('en')} found`}
+            </p>
+            <MovieGrid {...grid} movies={movies} />
+            {hasMore && (
+              <button
+                className="main-button more"
+                disabled={isLoading}
+                onClick={loadMore}
+              >
+                {isLoading ? 'Loading' : 'Show more'}
+              </button>
+            )}
+          </>
         )}
         {opened && (
           <Details
