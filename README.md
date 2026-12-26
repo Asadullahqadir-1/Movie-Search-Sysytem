@@ -1,51 +1,51 @@
-# Movie Search App - Application Based on React
+# Movie Search
 
-### About the Project
+Search films and series, read the details and keep a list of what to watch. Built with React and the
+free [OMDb](https://www.omdbapi.com) database.
 
-A single-page web application that allows users to search for movies based on their queries. It searchs movies based on name provided. It searches the most relevant movie to the input query.
+![Results for the word lantern, with one film on the watchlist](docs/search.png)
 
-### Technologies
+![The details of one film in a window over the results](docs/details.png)
 
-- **React**
-  - Hooks
-  - Components
-- **CSS**
-  - CSS Flex
-- **JavaScript**
-  - Fetch API
-  - ES6
-- **API**
-  - OMDB API
+The films in the pictures are invented. With a key you see real films with their posters.
 
-### Libraries Used
+## Run it
 
-- `styled-components`
-- `axios`
+You need [Node.js 22](https://nodejs.org) and a [free OMDb key](https://www.omdbapi.com/apikey.aspx),
+which allows 1,000 searches a day.
 
-### API Used
+```
+npm install
+npm run dev
+```
 
-Open Movie Database (OMDB) API
+The page asks for the key once and keeps it in your browser. To set it for everybody who runs your copy,
+write `VITE_OMDB_KEY=your-key` into a file called `.env`. **A key in a published page can be read by
+every visitor**, so do that only on your own computer.
 
-Generate your API key from: [OMDB API Key](http://www.omdbapi.com/apikey.aspx)
+## What it does
 
-### API Information
+- Searches while you type, and waits until you stop, so a word costs one search
+- Filters by films, series and year
+- Loads more results with one button
+- Shows the rating, plot, actors and other facts of a film
+- Keeps a watchlist in your browser
+- Puts the search into the address, so you can bookmark or share it
+- Says what is wrong: no key, wrong key, daily limit reached, no connection
 
-- **Method**: `GET`
-- **Search URL**: `https://www.omdbapi.com/?s={MOVIE_NAME}&apikey={API_KEY}`
-- **Movie Details URL**: `https://www.omdbapi.com/?i={MOVIE_ID}&apikey={API_KEY}`
+## How it works
 
-### How It Works
+- `src/omdb.js` talks to OMDb and turns its replies and errors into something simple.
+- `src/useSearch.js` waits, cancels old searches and adds more pages.
+- `src/useQuery.js` keeps the search and the address the same.
 
-1. Enter a movie name in the search input.
-2. The app fetches movie information from the OMDB API.
-3. The information is returned as a JSON object.
-4. React components structure the data into a presentational format.
-5. CSS creates a visually appealing and user-friendly application.
+## Limits
 
-### Screenshots
+- OMDb needs at least two letters, and finds titles only, not actors.
+- The watchlist stays in one browser.
+- The tests (`npm test`) use invented replies instead of the real OMDb.
 
-The UI looks like:-
+## History
 
-![Initial UI](I1.png)
-
-![First Image](I2.png)
+The first version of this app was made with Create React App, but only its screenshots were uploaded here.
+This version is written from scratch.

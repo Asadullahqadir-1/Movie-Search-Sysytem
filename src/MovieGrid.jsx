@@ -9,6 +9,9 @@ export default function MovieGrid({ movies, onOpen, watchlist, onToggle }) {
             <Poster movie={movie} />
             <h3>{movie.title}</h3>
           </button>
+          <p>
+            {movie.year} {movie.type === 'series' && 'Series'}
+          </p>
           <button
             className="keep"
             aria-pressed={watchlist.some(({ id }) => id === movie.id)}
@@ -19,9 +22,6 @@ export default function MovieGrid({ movies, onOpen, watchlist, onToggle }) {
               ? 'On my list'
               : 'Add to list'}
           </button>
-          <p>
-            {movie.year} {movie.type === 'series' && 'Series'}
-          </p>
         </li>
       ))}
     </ul>
