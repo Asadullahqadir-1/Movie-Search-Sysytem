@@ -18,3 +18,61 @@ it('asks for a key once and remembers it', () => {
   render(<App />);
   expect(screen.queryByLabelText('Your OMDb key')).toBeNull();
 });
+
+const film = (id, Title, more) => ({
+  imdbID: id,
+  Title,
+  Year: '2015',
+  Type: 'movie',
+  Poster: 'N/A',
+  ...more,
+});
+
+/** Answers every request with the result of `answer`, which gets the values that were sent. */
+const omdb = (answer) =>
+  vi.spyOn(globalThis, 'fetch').mockImplementation(async (url) => ({
+    json: async () => answer(Object.fromEntries(new URL(url).searchParams)),
+  }));
+
+const type = (value) =>
+  fireEvent.change(screen.getByRole('searchbox'), { target: { value } });
+
+function open() {
+  localStorage.setItem('omdb-key', '"abc"');
+  return render(<App />);
+}
+
+it('searches once when the typing stops', async () => {
+  const fetch = omdb(({ s }) => ({
+    Search: [film('1', s)],
+    totalResults: '1',
+  }));
+  open();
+  ['b', 'ba', 'bat'].forEach(type);
+
+  expect(
+    await screen.findByRole('heading', { name: 'bat' }),
+  ).toBeInTheDocument();
+  expect(fetch).toHaveBeenCalledTimes(1);
+  expect(screen.getByRole('status')).toHaveTextContent('1 found');
+});
+
+it('says that nothing was found, or what went wrong', async () => {
+  let Error = 'Movie not found!';
+  omdb(() => ({ Response: 'False', Error }));
+  open();
+  type('zzz');
+  expect(
+    await screen.findByText('Nothing found for "zzz".'),
+  ).toBeInTheDocument();
+
+  Error = 'Too many results.';
+  type('the');
+  expect(await screen.findByText(/Type a longer title/)).toBeInTheDocument();
+
+  Error = 'Invalid API key!';
+  type('then');
+  expect(
+    await screen.findByText('OMDb does not accept this key'),
+  ).toBeInTheDocument();
+});
